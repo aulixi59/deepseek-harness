@@ -19,6 +19,7 @@
 | 运行时配置文件指南（双语，新文件） | `docs/user/guide/configuration-files.md`、`.zh.md`、`.i18n.yaml` | 否 | 三个文件仍存在；`docs/user/guide/index.md`/`.zh.md` 的「继续使用」中仍有指向它的链接 |
 | 一键启动/停止 Web 服务（局域网共享，新文件） | `start-web.ps1`、`stop-web.ps1`（新文件）；`.gitignore`（新增一行 `.dsh-serve/`） | 部分是 | 两个脚本仍存在且能启动/停止服务；`.gitignore` 中仍有 `.dsh-serve/` 一行 |
 | Gitee 镜像远端与双推（新配置） | `git remote` 配置（`.git/config`，不入版本控制，合并不会触碰） | 否 | `git remote -v` 中仍有 `origin`、`upstream`、`gitee`；`git config --get-all remote.origin.pushurl` 返回 GitHub fork 与 Gitee 两条 |
+| 本地定制与多远端推送 skill（新目录） | `.agents/skills/dsh-local-customizations-and-remotes/SKILL.md` | 否 | 该文件仍存在，且 `AGENTS.local.md` 中「远端布局」表与 runbook 步骤仍与 `git remote -v` 的实际结果一致 |
 
 新增定制时按同样格式追加一行；删除定制时同步删掉对应行。
 
