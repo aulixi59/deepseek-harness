@@ -10,7 +10,7 @@ rem   sync-upstream.bat                                  read-only rehearsal
 rem   sync-upstream.bat /check
 rem   sync-upstream.bat /verify                          list the local delta
 rem   sync-upstream.bat /merge                           snapshot, then merge
-rem   sync-upstream.bat /merge /branch:master /remote:origin
+rem   sync-upstream.bat /merge /branch:master /remote:upstream
 rem
 rem Switches:
 rem   /check     Fetch, then report whether the merge would conflict. Leaves the
