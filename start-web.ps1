@@ -4,10 +4,9 @@
     构建并启动 DeepSeek Harness Web 服务，供局域网内共享访问。
 
 .DESCRIPTION
-    依次执行三步：
-      1. 检查依赖环境（仓库根目录、Node.js 版本、pnpm）
-      2. pnpm install
-      3. pnpm run build（包含 Web 前端产物）
+    检查仓库、Node.js 和 npm，从根 package.json 读取固定的 pnpm 版本，
+    再通过 npm exec 运行该版本执行依赖安装和构建。pnpm 使用 npm 缓存，
+    不会更改全局 pnpm 安装；registry 单次请求超时为 30 秒且不自动重试。
 
     然后探测本机局域网 IPv4 地址，以该地址为绑定地址在后台启动 dsh web。
     服务日志写入 .dsh-serve\server.out.log；日志首行包含带登录 token 的
@@ -54,6 +53,8 @@ $PidFile = Join-Path $StateDir 'server.pid'
 $InfoFile = Join-Path $StateDir 'server.json'
 $OutLog = Join-Path $StateDir 'server.out.log'
 $ErrLog = Join-Path $StateDir 'server.err.log'
+$script:PnpmVersion = $null
+$script:NpmCommand = $null
 
 function Write-Step([string]$Message) { Write-Host "==> $Message" -ForegroundColor Cyan }
 function Write-Ok([string]$Message) { Write-Host "    $Message" -ForegroundColor Green }
@@ -68,6 +69,11 @@ function Assert-RepoRoot {
     if ($package.name -ne '@deepseek-ai/dsh-root') {
         throw "仓库根目录不正确：package.json 的 name 是 '$($package.name)'，期望 '@deepseek-ai/dsh-root'。"
     }
+    $packageManager = [regex]::Match([string]$package.packageManager, '^pnpm@(?<version>\d+\.\d+\.\d+)(?:\+.*)?$')
+    if (-not $packageManager.Success) {
+        throw 'package.json 必须声明精确版本的 pnpm packageManager。'
+    }
+    $script:PnpmVersion = $packageManager.Groups['version'].Value
 }
 
 function Get-NodeVersion {
@@ -94,12 +100,40 @@ function Test-NodeVersionSupported([string]$RawVersion) {
     return $patch -ge 1
 }
 
-function Assert-PnpmAvailable {
-    $command = Get-Command pnpm -ErrorAction SilentlyContinue
+function Get-PnpmRunnerArguments {
+    return @(
+        'exec'
+        '--yes'
+        '--fetch-timeout=30000'
+        '--fetch-retries=0'
+        "--package=pnpm@$script:PnpmVersion"
+        '--'
+        'pnpm'
+    )
+}
+
+function Assert-NpmAvailable {
+    $command = Get-Command npm -ErrorAction SilentlyContinue
     if ($null -eq $command) {
-        throw '未找到 pnpm。请先运行 corepack enable，或运行 npm install -g pnpm@11.28.5。'
+        throw '未找到 npm。请安装包含 npm 的 Node.js，或检查 npm 是否已加入 PATH。'
     }
+    $script:NpmCommand = $command.Source
+    if ([string]::IsNullOrWhiteSpace($script:NpmCommand)) { $script:NpmCommand = $command.Name }
     return $command
+}
+
+function Invoke-Pnpm([string[]]$Arguments) {
+    $runnerArguments = @(Get-PnpmRunnerArguments) + $Arguments
+    & $script:NpmCommand @runnerArguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "pnpm $($Arguments -join ' ') 失败（退出码 $LASTEXITCODE）。"
+    }
+}
+
+function Assert-PnpmRunnerReady {
+    Write-Step "准备仓库固定版本 pnpm@$script:PnpmVersion"
+    Invoke-Pnpm -Arguments @('--version')
+    Write-Ok "pnpm $script:PnpmVersion 已就绪"
 }
 
 function Get-DefaultLanAddress {
@@ -206,8 +240,9 @@ try {
     }
     Write-Ok "Node.js $nodeVersion"
 
-    $pnpm = Assert-PnpmAvailable
-    Write-Ok "pnpm $(& pnpm --version)（$($pnpm.Source)）"
+    $npm = Assert-NpmAvailable
+    Write-Ok "npm $(& $npm.Source --version)（$($npm.Source)）"
+    Assert-PnpmRunnerReady
 
     if ($Port -lt 1 -or $Port -gt 65535) {
         throw "端口 $Port 超出范围（1-65535）。"
@@ -217,8 +252,7 @@ try {
         Write-Note '已跳过 pnpm install'
     } else {
         Write-Step 'pnpm install'
-        & pnpm install
-        if ($LASTEXITCODE -ne 0) { throw "pnpm install 失败（退出码 $LASTEXITCODE）。" }
+        Invoke-Pnpm -Arguments @('install')
         Write-Ok '依赖已就绪'
     }
 
@@ -226,8 +260,7 @@ try {
         Write-Note '已跳过 pnpm run build'
     } else {
         Write-Step 'pnpm run build'
-        & pnpm run build
-        if ($LASTEXITCODE -ne 0) { throw "pnpm run build 失败（退出码 $LASTEXITCODE）。" }
+        Invoke-Pnpm -Arguments @('run', 'build')
         Write-Ok '构建完成'
     }
 
@@ -253,8 +286,11 @@ try {
     Remove-Item -LiteralPath $OutLog -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $ErrLog -Force -ErrorAction SilentlyContinue
 
+    $serverArguments = @('/c', 'npm') + (Get-PnpmRunnerArguments) + @(
+        'run', 'start:web', '--', '--no-open', '--host', $bindAddress, '--port', "$Port"
+    )
     $serverProcess = Start-Process -FilePath 'cmd.exe' `
-        -ArgumentList @('/c', 'pnpm', 'run', 'start:web', '--', '--no-open', '--host', $bindAddress, '--port', "$Port") `
+        -ArgumentList $serverArguments `
         -WorkingDirectory $RepoRoot `
         -RedirectStandardOutput $OutLog `
         -RedirectStandardError $ErrLog `
