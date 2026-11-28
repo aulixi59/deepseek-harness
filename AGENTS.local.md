@@ -23,20 +23,21 @@
 
 ## 上游同步 runbook
 
-本副本的两个远端：`origin` 指向自己的 fork `https://github.com/aulixi59/deepseek-harness.git`，`upstream` 指向官方仓库 `https://github.com/deepseek-ai/deepseek-harness.git`。`upstream` 已配置，因此脚本与下面的手工步骤都以它作为上游。
+一次性准备：`git remote add upstream https://github.com/deepseek-ai/deepseek-harness.git`。
+在 `d:\code\deepseek-harness` 中 `origin` 已经指向该地址，因此脚本默认使用 `origin`；把 `origin` 改指自己的 fork 之后，默认值自动切到 `upstream`。
 
 一键入口：`scripts\upstream-sync\sync-upstream.bat`，默认 `/check` 只预演不改工作区。等价的手工步骤：
 
-1. 看方向：`git log --oneline HEAD..upstream/master` 是本副本尚未合入的上游提交，为空说明已同步；`git log --oneline upstream/master..HEAD` 是本副本独有的提交。
-2. 预演冲突：`git merge-tree --write-tree --name-only upstream/master HEAD`。退出码非 0 表示会冲突；该命令不修改工作区、索引与 HEAD，可反复执行。
+1. 看方向：`git log --oneline HEAD..origin/master` 是本副本尚未合入的上游提交，为空说明已同步；`git log --oneline origin/master..HEAD` 是本副本独有的提交。
+2. 预演冲突：`git merge-tree --write-tree --name-only origin/master HEAD`。退出码非 0 表示会冲突；该命令不修改工作区、索引与 HEAD，可反复执行。
 3. 先备份：`git bundle create ..\dsh-backup-<时间戳>.bundle --all` 做整仓离线快照，再 `git branch backup/pre-upstream-<时间戳>` 留一个仓库内分支。两者都要做，bundle 会被误删，分支会被误 reset。
-4. 合并：`git merge upstream/master`；`pnpm-lock.yaml` 变化后跑 `pnpm install`，再跑 `pnpm run build`。
+4. 合并：`git merge origin/master`；`pnpm-lock.yaml` 变化后跑 `pnpm install`，再跑 `pnpm run build`。
 5. 核对：按上面的定制清单逐条确认，再跑一遍第 2 步，输出应为空。
 
 ### 冲突时用结构性证据，不要凭印象
 
-- `git diff --diff-filter=A upstream/master...HEAD --name-only`：只有本副本有、上游根本没有的文件。
-- `git diff -M upstream/master...HEAD --stat`：本副本改动过的上游文件，也是冲突高危区。
+- `git diff --diff-filter=A origin/master...HEAD --name-only`：只有本副本有、上游根本没有的文件。
+- `git diff -M origin/master...HEAD --stat`：本副本改动过的上游文件，也是冲突高危区。
 - 被覆盖的定制要按清单重新实现，而不是把旧文本粘回去：上游可能已经重写了同一段。
 
 ## 与 AGENTS.md 的关系
