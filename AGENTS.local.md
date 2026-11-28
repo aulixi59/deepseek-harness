@@ -18,26 +18,34 @@
 | 用户指南入口与插件索引的交叉链接（双语） | `docs/user/guide/index.md`、`.zh.md`、`.i18n.yaml`；`docs/user/guide/plugin-market.md`、`.zh.md`、`.i18n.yaml` | 是 | 「继续使用」/「延伸阅读」中新增的链接条目仍在 |
 | 运行时配置文件指南（双语，新文件） | `docs/user/guide/configuration-files.md`、`.zh.md`、`.i18n.yaml` | 否 | 三个文件仍存在；`docs/user/guide/index.md`/`.zh.md` 的「继续使用」中仍有指向它的链接 |
 | 一键启动/停止 Web 服务（局域网共享，新文件） | `start-web.ps1`、`stop-web.ps1`（新文件）；`.gitignore`（新增一行 `.dsh-serve/`） | 部分是 | 两个脚本仍存在且能启动/停止服务；`.gitignore` 中仍有 `.dsh-serve/` 一行 |
+| Gitee 镜像远端与双推（新配置） | `git remote` 配置（`.git/config`，不入版本控制，合并不会触碰） | 否 | `git remote -v` 中仍有 `origin`、`upstream`、`gitee`；`git config --get-all remote.origin.pushurl` 返回 GitHub fork 与 Gitee 两条 |
 
 新增定制时按同样格式追加一行；删除定制时同步删掉对应行。
 
 ## 上游同步 runbook
 
-一次性准备：`git remote add upstream https://github.com/deepseek-ai/deepseek-harness.git`。
-在 `d:\code\deepseek-harness` 中 `origin` 已经指向该地址，因此脚本默认使用 `origin`；把 `origin` 改指自己的 fork 之后，默认值自动切到 `upstream`。
+三个远端的分工：
 
-一键入口：`scripts\upstream-sync\sync-upstream.bat`，默认 `/check` 只预演不改工作区。等价的手工步骤：
+| 远端 | 地址 | 用途 |
+|---|---|---|
+| `origin` | `https://github.com/aulixi59/deepseek-harness.git` | 自己的 GitHub fork；默认推送目标，`master` 跟踪它 |
+| `upstream` | `https://github.com/deepseek-ai/deepseek-harness.git` | 官方仓库；只用于同步上游 |
+| `gitee` | `https://gitee.com/aulixi/deepseek-harness.git` | Gitee 镜像 |
 
-1. 看方向：`git log --oneline HEAD..origin/master` 是本副本尚未合入的上游提交，为空说明已同步；`git log --oneline origin/master..HEAD` 是本副本独有的提交。
-2. 预演冲突：`git merge-tree --write-tree --name-only origin/master HEAD`。退出码非 0 表示会冲突；该命令不修改工作区、索引与 HEAD，可反复执行。
+`origin` 配了两条 pushurl（GitHub fork 与 Gitee），因此 `git push` 一次推送到两处；`git push gitee master` 只推 Gitee，`git push origin master` 推两处。同步上游一律针对 `upstream/master`，不要用 `origin/master`——`origin` 是 fork，不含官方新提交。
+
+一键入口：`scripts\upstream-sync\sync-upstream.bat`，默认 `/check` 只预演不改工作区；检测到 `upstream` 存在时自动选它作为上游，无需额外参数。等价的手工步骤：
+
+1. 看方向：`git log --oneline HEAD..upstream/master` 是本副本尚未合入的上游提交，为空说明已同步；`git log --oneline upstream/master..HEAD` 是本副本独有的提交。
+2. 预演冲突：`git merge-tree --write-tree --name-only upstream/master HEAD`。退出码非 0 表示会冲突；该命令不修改工作区、索引与 HEAD，可反复执行。
 3. 先备份：`git bundle create ..\dsh-backup-<时间戳>.bundle --all` 做整仓离线快照，再 `git branch backup/pre-upstream-<时间戳>` 留一个仓库内分支。两者都要做，bundle 会被误删，分支会被误 reset。
-4. 合并：`git merge origin/master`；`pnpm-lock.yaml` 变化后跑 `pnpm install`，再跑 `pnpm run build`。
+4. 合并：`git merge upstream/master`；`pnpm-lock.yaml` 变化后跑 `pnpm install`，再跑 `pnpm run build`。
 5. 核对：按上面的定制清单逐条确认，再跑一遍第 2 步，输出应为空。
 
 ### 冲突时用结构性证据，不要凭印象
 
-- `git diff --diff-filter=A origin/master...HEAD --name-only`：只有本副本有、上游根本没有的文件。
-- `git diff -M origin/master...HEAD --stat`：本副本改动过的上游文件，也是冲突高危区。
+- `git diff --diff-filter=A upstream/master...HEAD --name-only`：只有本副本有、上游根本没有的文件。
+- `git diff -M upstream/master...HEAD --stat`：本副本改动过的上游文件，也是冲突高危区。
 - 被覆盖的定制要按清单重新实现，而不是把旧文本粘回去：上游可能已经重写了同一段。
 
 ## 与 AGENTS.md 的关系
