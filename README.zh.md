@@ -44,6 +44,26 @@ pnpm dsh web
 
 `pnpm run build` 会准备仓库产物。`pnpm dsh web` 会直接使用这些已构建产物，不会重新构建。
 
+### 其他启动方式
+
+除上面两种方式外，`dsh` 用 profile 选择运行形态：
+
+| 命令 | 用途 |
+|---|---|
+| `pnpm dsh --profile headless "任务"` | 运行一个全新的持久化会话，打印最终答案后退出 |
+| `pnpm dsh --profile sdk` | 通过 JSON-RPC stdio 为 SDK 客户端提供服务 |
+| `pnpm dsh --profile acp` | 通过 ACP stdio 为自动化客户端提供服务 |
+| `pnpm run start:desktop` | 启动已构建的 Desktop 产物 |
+| `pnpm run dev:web` | 构建、启动，并在源码改动时重建 Web client bundle |
+
+`web`、`headless`、`sdk` 与 `acp` 等 profile 首次使用时会从随附模板自动初始化。headless 与 ACP 需要 `DEEPSEEK_API_KEY`，Web 也可以在「设置 → 模型」中配置。从源码运行的先决条件见[开发指南的搭建教程](docs/development.zh.md#setup-tutorial)，命令行参数见 [CLI 入口模式](apps/cli/README.zh.md)。
+
+### 凭据
+
+`dsh` 会读取启动所在目录与 Harness home（`$DSH_HOME`，默认 `~/.dsh`）两处的 `.env`。把 `DEEPSEEK_API_KEY` 写在仓库根目录的 `.env` 里。
+
+端点变量不能写在这里。项目 `.env` 里设置 `DEEPSEEK_BASE_URL` 或 `DEEPSEEK_SEARCH_BASE_URL` 会让启动失败并指出该文件：启动目录下的文件随 clone 一起来，而这两个名字决定携带凭据的请求发往哪里。请把它们导出为环境变量，或按完全一致的拼写写进 Harness home 的 `.env`；完整规则见 [app boot](packages/boot/app-boot/README.zh.md)。
+
 ## 社区与支持
 
 - 通过 [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions) 提交反馈或 bug 报告。

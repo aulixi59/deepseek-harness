@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for installing-plugins.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/installing-plugins.md
+/install-a-plugin-directly:
+  en: b5ac7d8e276ac659
+  zh: 7349b3a119787532
+/install-a-plugin-directly/summary:
+  en: 064a3054810af0e9
+  zh: b32e75f45fb2f006
+/install-a-plugin-directly/table-of-contents:
+  en: f4e41f96e760a6b0
+  zh: b9d6386dea9d018f
+/install-a-plugin-directly/choose-a-profile:
+  en: b07d55286a61a6b0
+  zh: 3a22a78291fcede0
+/install-a-plugin-directly/install-from-the-web-ui:
+  en: 54296f1abf91a43f
+  zh: 9eafa6c4b7009ff0
+/install-a-plugin-directly/install-from-the-cli:
+  en: 903949ff1a03f77b
+  zh: 63c811c8f2d88782
+/install-a-plugin-directly/handle-a-version-mismatch:
+  en: e5d85663a2601407
+  zh: 61e21ad3a2013a15
+/install-a-plugin-directly/verify-the-installation:
+  en: ee8cf3fb96c3c2f4
+  zh: 182ab74557029711
+/install-a-plugin-directly/common-pitfalls:
+  en: c63a333c83a87a96
+  zh: f9b7446dc7511a96
+/install-a-plugin-directly/further-exploration:
+  en: 3a300301a36ffd7d
+  zh: 4b1a8313e71c05ef
+/install-a-plugin-directly/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

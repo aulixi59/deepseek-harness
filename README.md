@@ -40,6 +40,26 @@ pnpm dsh web
 
 `pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
 
+### Other launch modes
+
+Beyond the two above, `dsh` selects its runtime form by profile:
+
+| Command | Purpose |
+|---|---|
+| `pnpm dsh --profile headless "job"` | Runs a fresh persisted session, prints the final answer, and exits |
+| `pnpm dsh --profile sdk` | Serves SDK clients over JSON-RPC stdio |
+| `pnpm dsh --profile acp` | Serves automation clients over ACP stdio |
+| `pnpm run start:desktop` | Launches built Desktop artifacts |
+| `pnpm run dev:web` | Builds, serves, and rebuilds Web client bundles on source edits |
+
+The `web`, `headless`, `sdk`, and `acp` profiles initialize from bundled templates on first use. The headless and ACP modes need `DEEPSEEK_API_KEY`; the Web UI can also configure it under Settings → Models. Running from source needs the development guide's [setup prerequisites](docs/development.md#setup-tutorial), and command-line arguments are documented in the [CLI entry modes](apps/cli/README.md).
+
+### Credentials
+
+`dsh` reads a `.env` from the directory it launches in and from the Harness home (`$DSH_HOME`, `~/.dsh` by default). Put `DEEPSEEK_API_KEY` in a checkout's root `.env`.
+
+Endpoint variables are refused there. A project `.env` that sets `DEEPSEEK_BASE_URL` or `DEEPSEEK_SEARCH_BASE_URL` fails the launch and names the file, because the invoking directory's file travels with a clone while those names decide where credential-carrying requests go. Export them, or write them to the Harness home `.env` in exactly that spelling; [app boot](packages/boot/app-boot/README.md) states the complete rule.
+
 ## Community and support
 
 - Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).

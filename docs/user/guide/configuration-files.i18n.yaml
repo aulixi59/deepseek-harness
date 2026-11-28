@@ -1,0 +1,70 @@
+# Bilingual-pair consistency record for configuration-files.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/configuration-files.md
+/runtime-configuration-files:
+  en: 84b893df33d2d9f3
+  zh: b71c49087c727da8
+/runtime-configuration-files/summary:
+  en: ab33e1ec642f4aff
+  zh: f91b750c19c4e38a
+/runtime-configuration-files/table-of-contents:
+  en: e969cf678bcc9f7e
+  zh: 847a40c9b9d03137
+/runtime-configuration-files/where-configuration-lives:
+  en: 9299597d35ed1a1e
+  zh: 72fa31a243497386
+/runtime-configuration-files/the-profile-directory:
+  en: 9c22e5819c244b7c
+  zh: beaa811168845746
+/runtime-configuration-files/the-profile-directory/package-json:
+  en: 1a32c94459ec84b2
+  zh: 73633b4cfe4e5e62
+/runtime-configuration-files/the-profile-directory/cordis-yml:
+  en: fc2b3d2f5e565fc1
+  zh: bbb48965c541301b
+/runtime-configuration-files/the-profile-directory/cordis-patch-yml:
+  en: f9e721bb976cd6e0
+  zh: c23d0a4cee5d6c31
+/runtime-configuration-files/the-profile-directory/pnpm-workspace-yaml:
+  en: 928afe6c9c518ea0
+  zh: 2d679bdd9522da65
+/runtime-configuration-files/the-profile-directory/compatibility-json:
+  en: ed76a1887e9c88fa
+  zh: d0c4462d991f0c77
+/runtime-configuration-files/patch-layers-and-precedence:
+  en: d7bda7f36d30548a
+  zh: 1d29d5d29397cf8a
+/runtime-configuration-files/entry-fields:
+  en: 7157ea6d72b2d74f
+  zh: 19997fca3562d7df
+/runtime-configuration-files/patch-fields:
+  en: 4dcc4d19813a1751
+  zh: 02f3b960018aad01
+/runtime-configuration-files/javascript-expressions:
+  en: 376c3b573910e1c2
+  zh: 3886f80f4470d192
+/runtime-configuration-files/environment-files:
+  en: 45610ad6e95a5061
+  zh: 9ddaf3319cb5c30f
+/runtime-configuration-files/credentials-and-settings:
+  en: dc09febf4f97dfa5
+  zh: 77b6fe8a09a8ed12
+/runtime-configuration-files/launcher-flags:
+  en: d356bfd75387b533
+  zh: 0f7bb22e909c683b
+/runtime-configuration-files/web-service-listen-address-and-port:
+  en: 463d6249094027fd
+  zh: ef0a022e18a12da2
+/runtime-configuration-files/environment-variables:
+  en: 5652fd9b8b09356d
+  zh: b4703e4c78701893
+/runtime-configuration-files/repository-tooling:
+  en: 3d40d21c9299053c
+  zh: df585f6f8e863970
+/runtime-configuration-files/further-exploration:
+  en: 3782a2d368d8e5a7
+  zh: d4e671b8a30dcd55
+/runtime-configuration-files/dev-note:
+  en: b75c8458928b72b9
+  zh: 2eb6c49ce58a850d

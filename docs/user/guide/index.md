@@ -25,6 +25,10 @@ The agent can read and edit workspace files, run commands, delegate work, and ma
 ## Continue
 
 - [Configure models](./providers.md)
+- [Install a plugin directly](./installing-plugins.md)
+- [Understand where data is stored](./harness-home.md)
+- [Review the runtime configuration files](./configuration-files.md)
+- [Browse plugin indexes](./plugin-market.md)
 - [Send messages between Sessions](../session-control.md)
 - [Use the Python SDK](./python-sdk.md)
 - [Publish the Web UI behind a reverse proxy](./public-deployments.md)

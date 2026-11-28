@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for harness-home.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/harness-home.md
+/harness-home-and-stored-data:
+  en: a50d8a16b195e3d6
+  zh: 46c403a7b63ce0c1
+/harness-home-and-stored-data/summary:
+  en: 654e339c4ea96b5f
+  zh: 217b90be9947e5a6
+/harness-home-and-stored-data/table-of-contents:
+  en: 6f5f27776e2d1ca5
+  zh: 98bd9b8ba096912c
+/harness-home-and-stored-data/where-the-home-is:
+  en: 23a3da0ed2155a5c
+  zh: 90d97757fb051afa
+/harness-home-and-stored-data/top-level-layout:
+  en: b4fcb87663559a3c
+  zh: affe56be2415bc9b
+/harness-home-and-stored-data/sessions:
+  en: 7a82c0a3a8ad64b9
+  zh: df8c2e34b7c3e1af
+/harness-home-and-stored-data/profiles:
+  en: 8ad939f41ec7f434
+  zh: 29e83ba51a431c0a
+/harness-home-and-stored-data/credentials-and-settings:
+  en: d70bf3c3da49ed29
+  zh: 00723fe928df6356
+/harness-home-and-stored-data/attachments:
+  en: a7964715214e78e3
+  zh: b722c1119deb8e59
+/harness-home-and-stored-data/non-session-storage:
+  en: 87855e891347de41
+  zh: 0dc42240bcd874e4
+/harness-home-and-stored-data/other-entries:
+  en: b3016dc958f4171a
+  zh: d7e6d6ae6562710d
+/harness-home-and-stored-data/back-up-or-move-the-home:
+  en: 11de47681b80c3a9
+  zh: 537cf15250265bf4
+/harness-home-and-stored-data/further-exploration:
+  en: d0a8d39ac743c1f1
+  zh: 66889028e3cd093a
+/harness-home-and-stored-data/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269
