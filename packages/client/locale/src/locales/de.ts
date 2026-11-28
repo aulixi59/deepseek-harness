@@ -34,6 +34,7 @@ export const de = {
   'collapse': 'Einklappen',
   'expand': 'Ausklappen',
   'back': 'Zurück',
+  'brand.localBuildName': 'Coding Play',
   'brand.localBuild': 'Lokaler DSH-Build',
   'workspace.defaultName': 'Standardarbeitsbereich',
   'unknown': 'Unbekannt',
