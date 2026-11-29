@@ -17,7 +17,7 @@
 | Harness 主目录与数据存储指南（双语，新文件） | `docs/user/guide/harness-home.md`、`.zh.md`、`.i18n.yaml` | 否 | 三个文件仍存在；`docs/user/guide/index.md`/`.zh.md` 的「继续使用」中仍有指向它的链接 |
 | 用户指南入口与插件索引的交叉链接（双语） | `docs/user/guide/index.md`、`.zh.md`、`.i18n.yaml`；`docs/user/guide/plugin-market.md`、`.zh.md`、`.i18n.yaml` | 是 | 「继续使用」/「延伸阅读」中新增的链接条目仍在 |
 | 运行时配置文件指南（双语，新文件） | `docs/user/guide/configuration-files.md`、`.zh.md`、`.i18n.yaml` | 否 | 三个文件仍存在；`docs/user/guide/index.md`/`.zh.md` 的「继续使用」中仍有指向它的链接 |
-| 一键启动/停止 Web 服务（局域网共享，新文件） | `start-web.ps1`、`stop-web.ps1`（新文件）；`.gitignore`（新增一行 `.dsh-serve/`） | 部分是 | 两个脚本仍存在且能启动/停止服务；`.gitignore` 中仍有 `.dsh-serve/` 一行 |
+| 一键启动/停止 Web 服务（局域网共享，新文件） | `start-web.ps1`、`stop-web.ps1`（新文件）；`.gitignore`（新增一行 `.dsh-serve/`） | 部分是 | 两个脚本仍存在且能启动/停止服务；`.gitignore` 中仍有 `.dsh-serve/` 一行；`start-web.ps1` 仍从 `package.json` 读取 pnpm 版本并经 `npm exec` 调用（不改全局 pnpm），install/build 输出仍写入 `.dsh-serve\pnpm-install.log`、`.dsh-serve\pnpm-build.log` |
 | Gitee 镜像远端与双推（新配置） | `git remote` 配置（`.git/config`，不入版本控制，合并不会触碰） | 否 | `git remote -v` 中仍有 `origin`、`upstream`、`gitee`；`git config --get-all remote.origin.pushurl` 返回 GitHub fork 与 Gitee 两条 |
 | 本地定制与多远端推送 skill（新目录） | `.agents/skills/dsh-local-customizations-and-remotes/SKILL.md` | 否 | 该文件仍存在，且 `AGENTS.local.md` 中「远端布局」表与 runbook 步骤仍与 `git remote -v` 的实际结果一致 |
 

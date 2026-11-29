@@ -7,6 +7,8 @@
     检查仓库、Node.js 和 npm，从根 package.json 读取固定的 pnpm 版本，
     再通过 npm exec 运行该版本执行依赖安装和构建。pnpm 使用 npm 缓存，
     不会更改全局 pnpm 安装；registry 单次请求超时为 30 秒且不自动重试。
+    install 和 build 的完整输出（含 stderr）同时写入 .dsh-serve\pnpm-install.log
+    与 .dsh-serve\pnpm-build.log，失败时报错信息附上日志末尾 30 行。
 
     然后探测本机局域网 IPv4 地址，以该地址为绑定地址在后台启动 dsh web。
     服务日志写入 .dsh-serve\server.out.log；日志首行包含带登录 token 的
@@ -53,6 +55,8 @@ $PidFile = Join-Path $StateDir 'server.pid'
 $InfoFile = Join-Path $StateDir 'server.json'
 $OutLog = Join-Path $StateDir 'server.out.log'
 $ErrLog = Join-Path $StateDir 'server.err.log'
+$InstallLog = Join-Path $StateDir 'pnpm-install.log'
+$BuildLog = Join-Path $StateDir 'pnpm-build.log'
 $script:PnpmVersion = $null
 $script:NpmCommand = $null
 
@@ -122,12 +126,32 @@ function Assert-NpmAvailable {
     return $command
 }
 
-function Invoke-Pnpm([string[]]$Arguments) {
+function Invoke-Pnpm([string[]]$Arguments, [string]$LogPath = '') {
     $runnerArguments = @(Get-PnpmRunnerArguments) + $Arguments
-    & $script:NpmCommand @runnerArguments
-    if ($LASTEXITCODE -ne 0) {
-        throw "pnpm $($Arguments -join ' ') 失败（退出码 $LASTEXITCODE）。"
+    $step = "pnpm $($Arguments -join ' ')"
+    $capture = -not [string]::IsNullOrWhiteSpace($LogPath)
+    if ($capture) { Remove-Item -LiteralPath $LogPath -Force -ErrorAction SilentlyContinue }
+    # 合并 stderr 后，$ErrorActionPreference='Stop' 会把子进程写到 stderr 的每一行当成
+    # 终止错误并中断构建；成败只由 $LASTEXITCODE 判定。ErrorRecord 先转成纯文本，
+    # 否则日志里会混入 CategoryInfo 之类的格式装饰。
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        if ($capture) {
+            & $script:NpmCommand @runnerArguments 2>&1 |
+                ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.ToString() } else { $_ } } |
+                Tee-Object -FilePath $LogPath
+        } else {
+            & $script:NpmCommand @runnerArguments
+        }
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousPreference
     }
+    if ($exitCode -eq 0) { return }
+    $detail = if ($capture) { @(Get-Content -LiteralPath $LogPath -Tail 30 -ErrorAction SilentlyContinue) } else { @() }
+    $location = if ($capture) { $LogPath } else { '（未记录日志）' }
+    throw "$step 失败（退出码 $exitCode）。完整输出：$location`n$($detail -join "`n")"
 }
 
 function Assert-PnpmRunnerReady {
@@ -229,6 +253,7 @@ function Wait-ForLoginUrl($Process, [int]$TimeoutSeconds) {
 
 try {
     Set-Location -LiteralPath $RepoRoot
+    New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
 
     Write-Step '检查依赖环境'
     Assert-RepoRoot
@@ -252,7 +277,7 @@ try {
         Write-Note '已跳过 pnpm install'
     } else {
         Write-Step 'pnpm install'
-        Invoke-Pnpm -Arguments @('install')
+        Invoke-Pnpm -Arguments @('install') -LogPath $InstallLog
         Write-Ok '依赖已就绪'
     }
 
@@ -260,7 +285,7 @@ try {
         Write-Note '已跳过 pnpm run build'
     } else {
         Write-Step 'pnpm run build'
-        Invoke-Pnpm -Arguments @('run', 'build')
+        Invoke-Pnpm -Arguments @('run', 'build') -LogPath $BuildLog
         Write-Ok '构建完成'
     }
 
