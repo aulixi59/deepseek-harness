@@ -9,8 +9,8 @@
     最后清理 PID 与状态记录。日志文件保留，便于排查。
 
 .PARAMETER Port
-    额外按端口查找监听进程。省略时使用 .dsh-serve\server.json 记录的端口；
-    手工启动过 dsh web 时可用它直接指定端口。
+    额外按端口查找监听进程。省略时使用 .dsh-serve\server.json 记录的端口，
+    没有记录时默认使用 3080；手工启动过 dsh web 时可用它指定端口。
 
 .EXAMPLE
     .\stop-web.ps1
@@ -20,7 +20,7 @@
 #>
 [CmdletBinding()]
 param(
-    [int]$Port = 0
+    [int]$Port = 3080
 )
 
 Set-StrictMode -Version Latest
@@ -81,7 +81,7 @@ try {
     }
 
     $listenPort = $Port
-    if ($listenPort -le 0) {
+    if (-not $PSBoundParameters.ContainsKey('Port')) {
         $recordedPort = Get-RecordedPort
         if ($null -ne $recordedPort) { $listenPort = $recordedPort }
     }
@@ -103,6 +103,7 @@ try {
         exit 0
     }
 
+    $stopVerified = $false
     try {
         foreach ($target in $targets) {
             # 先结束的进程树可能已经连同它一起结束，避免对已消失的 PID 再执行 taskkill。
@@ -130,11 +131,20 @@ try {
                 Write-Note "端口 $listenPort 仍被 PID $($remaining -join '、') 占用。"
             } else {
                 Write-Ok "端口 $listenPort 已释放。"
+                $stopVerified = $true
             }
         }
     } finally {
-        Remove-Item -LiteralPath $PidFile -Force -ErrorAction SilentlyContinue
-        Remove-Item -LiteralPath $InfoFile -Force -ErrorAction SilentlyContinue
+        if ($stopVerified) {
+            Remove-Item -LiteralPath $PidFile -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $InfoFile -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    if (-not $stopVerified) {
+        Write-Host ''
+        Write-Host '服务仍可能在运行；请使用启动服务的账户或管理员权限重试。' -ForegroundColor Red
+        exit 1
     }
 
     Write-Host ''
